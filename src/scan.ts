@@ -3,7 +3,7 @@ import { lookupIp, type CloudRange } from "./probes/cloudRanges.js";
 import { extractHosts, isFirstParty, type PageSnapshot } from "./probes/page.js";
 import type { Probes } from "./probes/index.js";
 import { evaluate } from "./score.js";
-import type { Confidence, Dependency, Evidence, Layer, ScanResult } from "./types.js";
+import type { Confidence, Dependency, Evidence, Layer, ScanResult, Upstream } from "./types.js";
 
 /** Common subdomains that often bypass the CDN and reveal where the backend runs. */
 const ORIGIN_HINT_SUBDOMAINS = ["api", "app", "auth", "login", "static", "assets"];
@@ -19,6 +19,22 @@ export function normalizeDomain(input: string): string {
 /** Approximate registrable domain (last two labels). Good enough for grouping unknown providers. */
 export function baseDomain(host: string): string {
   return normalizeHost(host).split(".").slice(-2).join(".");
+}
+
+/**
+ * Walks up from the given host to the zone that has NS records
+ * (www.shop.example.it → shop.example.it → example.it).
+ */
+export async function findZone(host: string, p: Probes): Promise<{ zone: string; ns: string[] }> {
+  const labels = host.split(".");
+  for (let i = 0; i <= labels.length - 2; i++) {
+    const candidate = labels.slice(i).join(".");
+    // A name with a CNAME cannot be a zone apex; its NS answer would describe the CNAME target.
+    if (i < labels.length - 2 && (await p.resolveCname(candidate)).length) continue;
+    const ns = await p.resolveNs(candidate);
+    if (ns.length) return { zone: candidate, ns };
+  }
+  return { zone: host.replace(/^www\./, ""), ns: [] };
 }
 
 interface HostDns {
@@ -101,17 +117,17 @@ export async function scan(input: string, vendors: Vendor[], p: Probes, warn: (m
     }
   };
 
-  const [ns, mx, txt, page, issuer, ranges] = await Promise.all([
-    safe("NS lookup", () => p.resolveNs(domain), [] as string[]),
-    safe("MX lookup", () => p.resolveMx(domain), [] as string[]),
-    safe("TXT lookup", () => p.resolveTxt(domain), [] as string[][]),
+  const { zone, ns } = await safe("NS lookup", () => findZone(domain, p), { zone: domain.replace(/^www\./, ""), ns: [] as string[] });
+  const [mx, txt, page, issuer, ranges] = await Promise.all([
+    safe("MX lookup", () => p.resolveMx(zone), [] as string[]),
+    safe("TXT lookup", () => p.resolveTxt(zone), [] as string[][]),
     safe("homepage fetch", () => p.page(domain), undefined as PageSnapshot | undefined),
     safe("TLS handshake", () => p.tlsIssuer(domain), undefined as string | undefined),
     safe("cloud ranges", () => p.cloudRanges(), [] as CloudRange[]),
   ]);
 
   // Hosts to resolve: apex, www, wherever the homepage redirected, plus origin hints.
-  const hosts = new Set([domain, `www.${domain}`]);
+  const hosts = new Set([domain, zone, `www.${zone}`]);
   if (page) {
     try {
       hosts.add(normalizeHost(new URL(page.finalUrl).hostname));
@@ -119,7 +135,7 @@ export async function scan(input: string, vendors: Vendor[], p: Probes, warn: (m
       /* ignore */
     }
   }
-  for (const s of ORIGIN_HINT_SUBDOMAINS) hosts.add(`${s}.${domain}`);
+  for (const s of ORIGIN_HINT_SUBDOMAINS) hosts.add(`${s}.${zone}`);
   const hostDns = (
     await Promise.all([...hosts].map((h) => safe(`DNS for ${h}`, () => resolveHost(h, p), { host: h, cnames: [], ips: [] })))
   ).filter((h) => h.cnames.length || h.ips.length);
@@ -130,6 +146,8 @@ export async function scan(input: string, vendors: Vendor[], p: Probes, warn: (m
 
   const deps = new DependencySet();
   const recognizedHosts = new Set<string>();
+  /** host → platform vendor it CNAMEs to (Netlify, Vercel, Heroku…) */
+  const frontedBy = new Map<string, { vendor: Vendor; layer: Layer }>();
 
   for (const v of vendors) {
     for (const rule of v.detect) {
@@ -139,7 +157,9 @@ export async function scan(input: string, vendors: Vendor[], p: Probes, warn: (m
       for (const suffix of rule.cname ?? []) {
         for (const h of hostDns) {
           for (const c of h.cnames) {
-            if (hostMatches(c, suffix)) deps.add(vendorDep(v, rule.layer), { kind: "cname", value: `${h.host} → ${c}` });
+            if (!hostMatches(c, suffix)) continue;
+            deps.add(vendorDep(v, rule.layer), { kind: "cname", value: `${h.host} → ${c}` });
+            if ((rule.layer === "cdn" || rule.layer === "hosting") && !frontedBy.has(h.host)) frontedBy.set(h.host, { vendor: v, layer: rule.layer });
           }
         }
       }
@@ -170,7 +190,7 @@ export async function scan(input: string, vendors: Vendor[], p: Probes, warn: (m
 
   // Page third parties.
   const pageHosts = page ? extractHosts(page.html, page.finalUrl) : { tagHosts: [], inlineHosts: [] };
-  const thirdParty = (list: string[]) => list.filter((h) => !isFirstParty(h, domain));
+  const thirdParty = (list: string[]) => list.filter((h) => !isFirstParty(h, zone));
   for (const [list, inline] of [[thirdParty(pageHosts.tagHosts), false], [thirdParty(pageHosts.inlineHosts), true]] as const) {
     for (const h of list) {
       for (const v of vendors) {
@@ -192,11 +212,27 @@ export async function scan(input: string, vendors: Vendor[], p: Probes, warn: (m
   const asnResults = await Promise.all(ipOwners.map((o) => safe(`ASN lookup for ${o.ip}`, () => p.asn(o.ip), undefined)));
   const unknownAsnHosts: { host: string; ip: string; asn: number; name?: string }[] = [];
 
+  const pageHost = page ? (() => { try { return normalizeHost(new URL(page.finalUrl).hostname); } catch { return ""; } })() : "";
+  const apexLike = new Set([domain, zone, `www.${zone}`, pageHost]);
+  /** Platform detected by headers on the homepage (used when the apex has no CNAME, e.g. ALIAS records). */
+  const headerPlatform = vendors.find((v) =>
+    v.detect.some((r) => (r.layer === "cdn" || r.layer === "hosting") && page && (r.headers ?? []).some((hr) => headerMatches(page.headers, hr))),
+  );
+  const runsOn = new Map<string, { vendor: Vendor; layer: Layer; ups: Upstream[] }>();
+
   ipOwners.forEach((o, i) => {
-    const isApexLike = o.host === domain || o.host === `www.${domain}`;
+    const isApexLike = apexLike.has(o.host);
     const range = lookupIp(ranges, o.ip);
-    if (range) {
-      const c = CLOUD_NAMES[range.provider];
+    const c = range ? CLOUD_NAMES[range.provider] : undefined;
+    const front = frontedBy.get(o.host) ?? (isApexLike && headerPlatform ? { vendor: headerPlatform, layer: "cdn" as Layer } : undefined);
+    if (range && c && front && front.vendor.company !== c.company) {
+      // The IP belongs to the platform in front (e.g. Netlify), which runs on this cloud.
+      const region = range.region && range.region !== "GLOBAL" ? range.region : undefined;
+      const entry = runsOn.get(front.vendor.id) ?? { ...front, ups: [] };
+      const up = entry.ups.find((u) => u.company === c.company && u.region === region);
+      if (!up) entry.ups.push({ company: c.company, name: c.name, region, evidence: `${o.host} ${o.ip} (${range.service}${region ? ", " + region : ""})` });
+      runsOn.set(front.vendor.id, entry);
+    } else if (range && c) {
       if (range.provider === "aws" && range.service === "CLOUDFRONT") {
         deps.add({ layer: "cdn", vendorId: "aws-cloudfront", vendorName: "Amazon CloudFront", company: "aws" }, { kind: "cloud-range", value: `${o.host} ${o.ip} (CLOUDFRONT)` });
       } else {
@@ -209,7 +245,7 @@ export async function scan(input: string, vendors: Vendor[], p: Probes, warn: (m
     }
     const a = asnResults[i];
     if (!a) return;
-    let matched = !!range;
+    let matched = !!range || !!front;
     for (const v of vendors) {
       for (const rule of v.detect) {
         if (rule.asn?.includes(a.asn)) {
@@ -220,6 +256,10 @@ export async function scan(input: string, vendors: Vendor[], p: Probes, warn: (m
     }
     if (!matched && isApexLike) unknownAsnHosts.push({ ...o, ...a });
   });
+
+  for (const [vendorId, e] of runsOn) {
+    for (const d of deps.list()) if (d.vendorId === vendorId && (d.layer === "cdn" || d.layer === "hosting")) d.runsOn = e.ups;
+  }
 
   // Unknown network serving the site: still a dependency, named after its ASN.
   if (!deps.has("cdn") && !deps.has("hosting")) {

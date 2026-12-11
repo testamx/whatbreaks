@@ -13,7 +13,7 @@ function issueUrl(template: string, params: Record<string, string>): string {
 
 export function dependencySummary(r: ScanResult): string {
   return r.dependencies
-    .map((d) => `${d.layer}: ${d.vendorName}${d.region ? ` (${d.region})` : ""} [${d.confidence}] ← ${d.evidence.map((e) => e.value).join("; ")}`)
+    .map((d) => `${d.layer}: ${d.vendorName}${d.region ? ` (${d.region})` : ""}${d.runsOn?.length ? ` on ${d.runsOn.map((u) => u.name + (u.region ? " " + u.region : "")).join(", ")}` : ""} [${d.confidence}] ← ${d.evidence.map((e) => e.value).join("; ")}`)
     .join("\n");
 }
 
@@ -59,6 +59,9 @@ export function renderText(r: ScanResult): string {
       const conf = d.confidence === "high" ? "" : pc.dim(` (${d.confidence} confidence)`);
       out.push(`  ${pc.dim(label)}  ${d.vendorName}${region}${conf}`);
       out.push(`  ${" ".repeat(w)}  ${pc.dim("↳ " + d.evidence.slice(0, 2).map((e) => e.value).join(", "))}`);
+      for (const u of d.runsOn ?? []) {
+        out.push(`  ${" ".repeat(w)}  ${pc.dim("↳ runs on ")}${u.name}${u.region ? pc.cyan(" " + u.region) : ""}`);
+      }
     }
     out.push("");
   }
@@ -67,7 +70,8 @@ export function renderText(r: ScanResult): string {
     out.push(pc.bold("What breaks if…"));
     for (const s of r.scenarios) {
       const layers = s.layers.map((l) => LAYER_INFO[l].label).join(" + ");
-      out.push(`  ${pc.red("✖")} ${pc.bold(s.companyName)} goes down → ${s.outcome} ${pc.dim(`(${layers})`)}`);
+      const via = s.via?.length ? pc.dim(` via ${s.via.join(", ")}`) : "";
+      out.push(`  ${pc.red("✖")} ${pc.bold(s.companyName)} goes down → ${s.outcome}${via} ${pc.dim(`(${layers})`)}`);
     }
     out.push("");
   }

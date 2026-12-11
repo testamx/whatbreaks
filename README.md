@@ -51,7 +51,7 @@ Everything is read from public information, the same things your browser sees. N
 | Email | MX records and SPF includes |
 | TLS | Certificate issuer |
 
-Providers are described by small YAML files in [`fingerprints/vendors/`](fingerprints/vendors). There are 95 today, and adding one is a 5-line pull request.
+Providers are described by small YAML files in [`fingerprints/vendors/`](fingerprints/vendors). There are 96 today, and adding one is a 5-line pull request.
 
 ### The score
 

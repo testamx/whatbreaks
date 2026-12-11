@@ -1,0 +1,7 @@
+id: namecheap
+name: Namecheap
+company: namecheap
+detect:
+- layer: dns
+  ns:
+  - registrar-servers.com

@@ -6,6 +6,8 @@ const SPOF_PENALTY = 10;
 /** Extra points lost for every additional critical layer held by the same company. */
 const CORRELATION_PENALTY = 8;
 const SINGLE_REGION_PENALTY = 6;
+/** Points lost for each cloud a provider silently runs on (an extra, hidden way to fail). */
+const HIDDEN_UPSTREAM_PENALTY = 4;
 /** Layers where a second provider can take over when one fails. */
 const PARALLEL_LAYERS: Layer[] = ["dns", "cdn", "payments"];
 
@@ -64,8 +66,14 @@ export function evaluate(deps: Dependency[], vendors: Vendor[]) {
   }
 
   for (const [c, layers] of soleOwner) {
-    if (layers.length < 2) continue;
-    score -= CORRELATION_PENALTY * (layers.length - 1);
+    // CDN + hosting from one product (Netlify, Vercel…) is one service, not two correlated ones.
+    const sameProduct =
+      layers.includes("cdn") &&
+      layers.includes("hosting") &&
+      solid.some((a) => a.company === c && a.layer === "cdn" && solid.some((b) => b.layer === "hosting" && b.vendorId === a.vendorId));
+    const distinct = layers.length - (sameProduct ? 1 : 0);
+    if (distinct < 2) continue;
+    score -= CORRELATION_PENALTY * (distinct - 1);
     findings.push({
       severity: "high",
       title: `${companyName(c, deps, vendors)} holds ${layers.length} critical layers`,
@@ -94,15 +102,55 @@ export function evaluate(deps: Dependency[], vendors: Vendor[]) {
     }
   }
 
-  const scenarios: Scenario[] = [...soleOwner.entries()]
-    .map(([c, layers]) => {
-      let outcome: string;
-      if (layers.includes("dns") || layers.includes("cdn")) outcome = "the site goes offline";
-      else if (layers.includes("hosting")) outcome = "the site loads partly, backend calls fail";
-      else outcome = layers.map((l) => LAYER_INFO[l].impact).join("; ");
-      return { company: c, companyName: companyName(c, deps, vendors), layers, outcome };
-    })
-    .sort((a, b) => b.layers.length - a.layers.length);
+  // Hidden upstreams: a provider that itself runs on another company's cloud.
+  const indirect = new Map<string, { layers: Set<Layer>; via: Set<string>; name: string; regions: Set<string> }>();
+  for (const d of solid) {
+    if (!d.runsOn?.length || !soleOwner.get(d.company)?.includes(d.layer)) continue;
+    for (const u of d.runsOn) {
+      if (u.company === d.company) continue;
+      const e = indirect.get(u.company) ?? { layers: new Set(), via: new Set(), name: u.name, regions: new Set() };
+      e.layers.add(d.layer);
+      e.via.add(d.vendorName);
+      if (u.region) e.regions.add(u.region);
+      indirect.set(u.company, e);
+    }
+  }
+  for (const [, e] of indirect) {
+    score -= HIDDEN_UPSTREAM_PENALTY;
+    const where = e.regions.size ? ` (${[...e.regions].join(", ")})` : "";
+    findings.push({
+      severity: "medium",
+      title: `${[...e.via].join(", ")} runs on ${e.name}${where}`,
+      detail: `A hidden dependency: an ${e.name} outage can take ${[...e.via].join(", ")}, and this site, down with it.`,
+    });
+  }
+
+  const outcomeOf = (layers: Layer[]) =>
+    layers.includes("dns") || layers.includes("cdn")
+      ? "the site goes offline"
+      : layers.includes("hosting")
+        ? "the site loads partly, backend calls fail"
+        : layers.map((l) => LAYER_INFO[l]!.impact).join("; ");
+
+  const scenarios: Scenario[] = [...soleOwner.entries()].map(([c, layers]) => ({
+    company: c,
+    companyName: companyName(c, deps, vendors),
+    layers,
+    outcome: outcomeOf(layers),
+  }));
+  for (const [c, e] of indirect) {
+    const existing = scenarios.find((s) => s.company === c);
+    const layers = CRITICAL_LAYERS.filter((l) => e.layers.has(l) || existing?.layers.includes(l));
+    const via = [...e.via];
+    if (existing) {
+      existing.layers = layers;
+      existing.outcome = outcomeOf(layers);
+      existing.via = via;
+    } else {
+      scenarios.push({ company: c, companyName: e.name, layers, outcome: outcomeOf(layers), via });
+    }
+  }
+  scenarios.sort((a, b) => b.layers.length - a.layers.length || Number(!!a.via) - Number(!!b.via));
 
   score = Math.max(0, Math.min(100, Math.round(score)));
   return { findings, scenarios, score, grade: gradeOf(score) };

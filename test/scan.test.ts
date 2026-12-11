@@ -3,6 +3,7 @@ import { loadVendors } from "../src/fingerprints.js";
 import { scan, normalizeDomain } from "../src/scan.js";
 import { renderText, wrongDetectionUrl, newVendorUrl } from "../src/report.js";
 import { fakeProbes } from "./helpers.js";
+import { parseAwsRanges } from "../src/probes/cloudRanges.js";
 
 const vendors = loadVendors();
 
@@ -151,5 +152,61 @@ describe("scan: redundancy and unknown providers", () => {
   it("strips scheme, path, port and trailing dot", () => {
     expect(normalizeDomain(" HTTPS://www.Example.com:8443/a/b?c#d ")).toBe("www.example.com");
     expect(normalizeDomain("example.com.")).toBe("example.com");
+  });
+});
+
+describe("scan: Netlify site given as www. (regression from the first real-world test)", async () => {
+  const r = await scan(
+    "www.maidmath.online",
+    vendors,
+    fakeProbes({
+      ns: { "maidmath.online": ["dns1.registrar-servers.com", "dns2.registrar-servers.com"] },
+      cname: { "www.maidmath.online": "maidmath.netlify.app" },
+      a: { "www.maidmath.online": ["35.157.26.135", "63.176.8.218"] },
+      page: {
+        finalUrl: "https://www.maidmath.online/",
+        status: 200,
+        headers: { "x-nf-request-id": "01M9J9ECZC2MVQKSASHEXTDVZC", server: "Netlify" },
+        html: `<link href="https://fonts.googleapis.com/css2?family=Inter" rel="stylesheet">`,
+      },
+      issuer: "Let's Encrypt",
+      ranges: parseAwsRanges({
+        prefixes: [
+          { ip_prefix: "35.156.0.0/14", region: "eu-central-1", service: "EC2" },
+          { ip_prefix: "63.176.0.0/15", region: "eu-central-1", service: "EC2" },
+        ],
+      }),
+    }),
+  );
+
+  it("finds DNS on the parent zone", () => {
+    expect(r.domain).toBe("www.maidmath.online");
+    expect(r.dependencies.find((d) => d.layer === "dns")?.vendorName).toBe("Namecheap");
+  });
+
+  it("attributes AWS IPs to Netlify instead of a separate backend", () => {
+    expect(r.dependencies.some((d) => d.vendorId === "aws")).toBe(false);
+    const netlify = r.dependencies.find((d) => d.vendorId === "netlify" && d.layer === "cdn")!;
+    expect(netlify.runsOn).toEqual([
+      { company: "aws", name: "Amazon Web Services", region: "eu-central-1", evidence: "www.maidmath.online 35.157.26.135 (EC2, eu-central-1)" },
+    ]);
+    expect(r.findings.map((f) => f.title)).toContain("Netlify runs on Amazon Web Services (eu-central-1)");
+  });
+
+  it("does not double count Netlify CDN + hosting as correlated", () => {
+    expect(r.findings.some((f) => f.title.includes("holds"))).toBe(false);
+    expect(r.findings.some((f) => f.title.includes("each provider is required"))).toBe(false);
+  });
+
+  it("explains the indirect AWS scenario", () => {
+    const aws = r.scenarios.find((s) => s.company === "aws")!;
+    expect(aws).toMatchObject({ layers: ["cdn", "hosting"], outcome: "the site goes offline", via: ["Netlify"] });
+    expect(renderText(r)).toContain("Amazon Web Services goes down → the site goes offline via Netlify");
+  });
+
+  it("scores it", () => {
+    // 100 - 10 dns - 10 cdn - 9 hosting - 4 hidden upstream
+    expect(r.score).toBe(67);
+    expect(r.grade).toBe("B");
   });
 });

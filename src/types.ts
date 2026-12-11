@@ -49,6 +49,15 @@ export interface Dependency {
   region?: string;
   confidence: Confidence;
   evidence: Evidence[];
+  /** Infrastructure this provider itself runs on, seen through its IPs (e.g. Netlify on AWS eu-central-1). */
+  runsOn?: Upstream[];
+}
+
+export interface Upstream {
+  company: string;
+  name: string;
+  region?: string;
+  evidence: string;
 }
 
 export interface Finding {
@@ -62,6 +71,8 @@ export interface Scenario {
   companyName: string;
   layers: Layer[];
   outcome: string;
+  /** Set when the company breaks the site indirectly, through providers that run on it. */
+  via?: string[];
 }
 
 export interface ScanResult {
