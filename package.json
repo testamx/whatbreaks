@@ -1,6 +1,6 @@
 {
   "name": "whatbreaks",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "What breaks if Cloudflare dies? X-ray the hidden dependencies of any website: DNS, CDN, cloud region, login, payments. Get a fragility score.",
   "type": "module",
   "bin": {
