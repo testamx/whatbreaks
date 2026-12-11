@@ -1,3 +1,4 @@
+import { stripVTControlCharacters } from "node:util";
 import { describe, expect, it } from "vitest";
 import { loadVendors } from "../src/fingerprints.js";
 import { scan, normalizeDomain } from "../src/scan.js";
@@ -85,7 +86,7 @@ describe("scan: Cloudflare + AWS us-east-1 shop", async () => {
   });
 
   it("renders a readable report with prefilled issue links", () => {
-    const text = renderText(r);
+    const text = stripVTControlCharacters(renderText(r));
     expect(text).toContain("Cloudflare goes down → the site goes offline");
     const wrong = new URL(wrongDetectionUrl(r));
     expect(wrong.pathname).toBe("/testamx/whatbreaks/issues/new");
@@ -202,7 +203,7 @@ describe("scan: Netlify site given as www. (regression from the first real-world
   it("explains the indirect AWS scenario", () => {
     const aws = r.scenarios.find((s) => s.company === "aws")!;
     expect(aws).toMatchObject({ layers: ["cdn", "hosting"], outcome: "the site goes offline", via: ["Netlify"] });
-    expect(renderText(r)).toContain("Amazon Web Services goes down → the site goes offline via Netlify");
+    expect(stripVTControlCharacters(renderText(r))).toContain("Amazon Web Services goes down → the site goes offline via Netlify");
   });
 
   it("scores it", () => {
