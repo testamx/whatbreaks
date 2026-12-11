@@ -23,7 +23,7 @@ detect:
     ns: [ns.examplecdn.net]           # nameservers
 ```
 
-Other keys: `mx` and `spf` (email), `scriptHosts` (hosts loaded by the page), `tlsIssuer` (substring of the certificate issuer). Any host pattern written as `/regex/` is matched as a regular expression.
+Other keys: `mx` and `spf` (email), `scriptHosts` (hosts or host/path prefixes loaded by the page), `tlsIssuer` (substring of the certificate issuer). Any host pattern written as `/regex/` is matched as a regular expression.
 
 2. Run `npm test`: it validates every YAML file.
 3. Open a pull request and mention a public site where the provider shows up.

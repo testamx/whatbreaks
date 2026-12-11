@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { hostMatches, headerMatches, loadVendors } from "../src/fingerprints.js";
+import { hostMatches, headerMatches, loadVendors, scriptHostMatches } from "../src/fingerprints.js";
 import { parseCidr, lookupIp, parseGcpRanges } from "../src/probes/cloudRanges.js";
 import { cymruOriginQuery, parseCymruOrigin, parseCymruName, lookupAsn } from "../src/probes/asn.js";
 import { extractHosts, isFirstParty } from "../src/probes/page.js";
@@ -19,6 +19,14 @@ describe("fingerprint matching", () => {
   it("supports /regex/ patterns", () => {
     expect(hostMatches("ns-1234.awsdns-56.co.uk", "/^ns-\\d+\\.awsdns-\\d+\\./")).toBe(true);
     expect(hostMatches("ns1.example.com", "/^ns-\\d+\\.awsdns-\\d+\\./")).toBe(false);
+  });
+
+  it("matches optional script paths on segment boundaries", () => {
+    expect(scriptHostMatches("www.google.com/recaptcha/api.js", "www.google.com/recaptcha")).toBe(true);
+    expect(scriptHostMatches("www.google.com/recaptcha/enterprise.js", "google.com/recaptcha")).toBe(true);
+    expect(scriptHostMatches("www.google.com/maps/api.js", "www.google.com/recaptcha")).toBe(false);
+    expect(scriptHostMatches("www.google.com/recaptcha-enterprise/api.js", "www.google.com/recaptcha")).toBe(false);
+    expect(scriptHostMatches("cdn.auth0.com/js/auth0.js", "auth0.com")).toBe(true);
   });
 
   it("matches headers by name and optional value", () => {
@@ -88,6 +96,12 @@ describe("page parsing", () => {
       <script>fetch("https://api.segment.io/v1"); load("https://js.stripe.com/x")</script>`;
     const h = extractHosts(html, "https://shop.example.com/");
     expect(h.tagHosts).toEqual(["cdn.example.net", "fonts.gstatic.com", "js.stripe.com", "shop.example.com"]);
+    expect(h.tagTargets).toEqual([
+      "cdn.example.net/a.js",
+      "fonts.gstatic.com/",
+      "js.stripe.com/v3/m",
+      "shop.example.com/local.js",
+    ]);
     expect(h.inlineHosts).toEqual(["api.segment.io"]);
   });
 

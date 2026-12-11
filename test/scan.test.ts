@@ -96,6 +96,30 @@ describe("scan: Cloudflare + AWS us-east-1 shop", async () => {
   });
 });
 
+describe("scan: path-specific script fingerprints", () => {
+  it("detects the reCAPTCHA path without matching unrelated Google scripts", async () => {
+    const scanPage = (scriptUrl: string) =>
+      scan(
+        "forms.example",
+        vendors,
+        fakeProbes({
+          page: {
+            finalUrl: "https://forms.example/",
+            status: 200,
+            headers: {},
+            html: `<script src="${scriptUrl}"></script>`,
+          },
+        }),
+      );
+
+    const recaptcha = await scanPage("https://www.google.com/recaptcha/api.js");
+    expect(recaptcha.dependencies.find((d) => d.vendorId === "google-recaptcha")).toBeDefined();
+
+    const maps = await scanPage("https://www.google.com/maps/api.js");
+    expect(maps.dependencies.find((d) => d.vendorId === "google-recaptcha")).toBeUndefined();
+  });
+});
+
 describe("scan: redundancy and unknown providers", () => {
   it("treats two DNS companies as redundant", async () => {
     const r = await scan(
