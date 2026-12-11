@@ -162,7 +162,7 @@ describe("scan: Netlify site given as www. (regression from the first real-world
     fakeProbes({
       ns: { "maidmath.online": ["dns1.registrar-servers.com", "dns2.registrar-servers.com"] },
       cname: { "www.maidmath.online": "maidmath.netlify.app" },
-      a: { "www.maidmath.online": ["35.157.26.135", "63.176.8.218"] },
+      a: { "www.maidmath.online": ["63.176.8.218", "35.157.26.135"] },
       page: {
         finalUrl: "https://www.maidmath.online/",
         status: 200,
@@ -173,7 +173,8 @@ describe("scan: Netlify site given as www. (regression from the first real-world
       ranges: parseAwsRanges({
         prefixes: [
           { ip_prefix: "35.156.0.0/14", region: "eu-central-1", service: "EC2" },
-          { ip_prefix: "63.176.0.0/15", region: "eu-central-1", service: "EC2" },
+          // Real-world case: the second IP sits in a range published without a region.
+          { ip_prefix: "63.176.0.0/15", region: "GLOBAL", service: "AMAZON" },
         ],
       }),
     }),

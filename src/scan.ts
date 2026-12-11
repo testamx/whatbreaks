@@ -229,8 +229,17 @@ export async function scan(input: string, vendors: Vendor[], p: Probes, warn: (m
       // The IP belongs to the platform in front (e.g. Netlify), which runs on this cloud.
       const region = range.region && range.region !== "GLOBAL" ? range.region : undefined;
       const entry = runsOn.get(front.vendor.id) ?? { ...front, ups: [] };
-      const up = entry.ups.find((u) => u.company === c.company && u.region === region);
-      if (!up) entry.ups.push({ company: c.company, name: c.name, region, evidence: `${o.host} ${o.ip} (${range.service}${region ? ", " + region : ""})` });
+      const evidence = `${o.host} ${o.ip} (${range.service}${region ? ", " + region : ""})`;
+      const same = entry.ups.filter((u) => u.company === c.company);
+      if (!region) {
+        // A range without region adds nothing when the same cloud is already known.
+        if (!same.length) entry.ups.push({ company: c.company, name: c.name, evidence });
+      } else if (!same.some((u) => u.region === region)) {
+        // Replace a region-less entry with the more precise one.
+        const vague = same.find((u) => !u.region);
+        if (vague) Object.assign(vague, { region, evidence });
+        else entry.ups.push({ company: c.company, name: c.name, region, evidence });
+      }
       runsOn.set(front.vendor.id, entry);
     } else if (range && c) {
       if (range.provider === "aws" && range.service === "CLOUDFRONT") {
