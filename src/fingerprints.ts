@@ -86,6 +86,22 @@ export function hostMatches(host: string, suffix: string): boolean {
   return h === s || h.endsWith("." + s);
 }
 
+/** Matches a script host, optionally followed by a path prefix on a segment boundary. */
+export function scriptHostMatches(target: string, pattern: string): boolean {
+  const targetSlash = target.indexOf("/");
+  const host = targetSlash === -1 ? target : target.slice(0, targetSlash);
+  if (pattern.length > 2 && pattern.startsWith("/") && pattern.endsWith("/")) {
+    return hostMatches(host, pattern);
+  }
+  const patternSlash = pattern.indexOf("/");
+  if (patternSlash === -1) return hostMatches(host, pattern);
+  const patternHost = pattern.slice(0, patternSlash);
+  const patternPath = pattern.slice(patternSlash);
+  const path = targetSlash === -1 ? "/" : target.slice(targetSlash);
+  const pathPrefix = patternPath.endsWith("/") ? patternPath : patternPath + "/";
+  return hostMatches(host, patternHost) && (path === patternPath || path.startsWith(pathPrefix));
+}
+
 export function headerMatches(headers: Record<string, string>, rule: HeaderRule): string | undefined {
   const value = headers[rule.name.toLowerCase()];
   if (value === undefined) return undefined;

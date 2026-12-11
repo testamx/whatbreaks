@@ -2,9 +2,9 @@ id: google-recaptcha
 name: Google reCAPTCHA
 company: google
 companyName: Google
-note: 'CAPTCHA: if it fails, protected forms stop working. www.google.com/recaptcha cannot be told apart from other Google
-  URLs by host yet.'
+note: 'CAPTCHA: if it fails, protected forms stop working.'
 detect:
 - layer: auth
   scriptHosts:
   - recaptcha.net
+  - www.google.com/recaptcha
