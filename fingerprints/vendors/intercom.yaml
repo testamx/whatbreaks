@@ -1,0 +1,8 @@
+id: intercom
+name: Intercom
+company: intercom
+detect:
+- layer: support
+  scriptHosts:
+  - intercom.io
+  - intercomcdn.com

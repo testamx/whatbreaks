@@ -1,0 +1,11 @@
+id: clerk
+name: Clerk
+company: clerk
+detect:
+- layer: auth
+  scriptHosts:
+  - clerk.accounts.dev
+  - clerk.com
+  - clerk.services
+  cname:
+  - clerk.services

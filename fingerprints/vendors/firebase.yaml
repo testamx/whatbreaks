@@ -1,0 +1,9 @@
+id: firebase
+name: Firebase (Google)
+company: google
+companyName: Google
+detect:
+- layer: hosting
+  scriptHosts:
+  - firebaseio.com
+  - firestore.googleapis.com

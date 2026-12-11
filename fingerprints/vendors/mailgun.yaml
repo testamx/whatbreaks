@@ -1,0 +1,7 @@
+id: mailgun
+name: Mailgun
+company: sinch
+detect:
+- layer: email
+  spf:
+  - mailgun.org

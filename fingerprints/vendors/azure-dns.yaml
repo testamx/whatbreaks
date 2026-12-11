@@ -1,0 +1,8 @@
+id: azure-dns
+name: Azure DNS
+company: microsoft
+companyName: Microsoft
+detect:
+- layer: dns
+  ns:
+  - /\.azure-dns\.(com|net|org|info)$/

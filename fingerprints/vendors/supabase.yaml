@@ -1,0 +1,8 @@
+id: supabase
+name: Supabase
+company: supabase
+note: Database / backend called from the browser.
+detect:
+- layer: hosting
+  scriptHosts:
+  - supabase.co

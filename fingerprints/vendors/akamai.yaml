@@ -1,0 +1,22 @@
+id: akamai
+name: Akamai
+company: akamai
+detect:
+- layer: dns
+  ns:
+  - akam.net
+  - akamaiedge.net
+- layer: cdn
+  cname:
+  - edgekey.net
+  - edgesuite.net
+  - akamaiedge.net
+  - akamai.net
+  - akamaized.net
+  headers:
+  - name: server
+    value: AkamaiGHost|AkamaiNetStorage
+  - name: x-akamai-transformed
+  asn:
+  - 20940
+  - 16625

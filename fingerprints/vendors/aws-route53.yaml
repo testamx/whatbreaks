@@ -1,0 +1,8 @@
+id: aws-route53
+name: Amazon Route 53
+company: aws
+companyName: Amazon Web Services
+detect:
+- layer: dns
+  ns:
+  - /^ns-\d+\.awsdns-\d+\./

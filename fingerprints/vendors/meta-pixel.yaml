@@ -1,0 +1,7 @@
+id: meta-pixel
+name: Meta Pixel
+company: meta
+detect:
+- layer: analytics
+  scriptHosts:
+  - connect.facebook.net

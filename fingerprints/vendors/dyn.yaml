@@ -1,0 +1,8 @@
+id: dyn
+name: Oracle Dyn
+company: oracle
+companyName: Oracle
+detect:
+- layer: dns
+  ns:
+  - dynect.net

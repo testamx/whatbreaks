@@ -1,0 +1,8 @@
+id: aws-cognito
+name: Amazon Cognito
+company: aws
+companyName: Amazon Web Services
+detect:
+- layer: auth
+  scriptHosts:
+  - amazoncognito.com

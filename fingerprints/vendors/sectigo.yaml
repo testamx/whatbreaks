@@ -1,0 +1,7 @@
+id: sectigo
+name: Sectigo
+company: sectigo
+detect:
+- layer: tls
+  tlsIssuer:
+  - Sectigo

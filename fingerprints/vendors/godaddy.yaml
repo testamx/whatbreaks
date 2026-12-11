@@ -1,0 +1,7 @@
+id: godaddy
+name: GoDaddy
+company: godaddy
+detect:
+- layer: dns
+  ns:
+  - domaincontrol.com

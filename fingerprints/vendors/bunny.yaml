@@ -1,0 +1,11 @@
+id: bunny
+name: bunny.net
+company: bunny
+detect:
+- layer: cdn
+  cname:
+  - b-cdn.net
+  headers:
+  - name: server
+    value: ^BunnyCDN
+  - name: cdn-pullzone

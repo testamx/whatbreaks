@@ -1,0 +1,7 @@
+id: jsdelivr
+name: jsDelivr
+company: jsdelivr
+detect:
+- layer: other
+  scriptHosts:
+  - cdn.jsdelivr.net

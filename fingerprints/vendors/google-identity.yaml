@@ -1,0 +1,8 @@
+id: google-identity
+name: Sign in with Google
+company: google
+companyName: Google
+detect:
+- layer: auth
+  scriptHosts:
+  - accounts.google.com

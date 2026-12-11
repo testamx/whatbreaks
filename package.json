@@ -1,0 +1,51 @@
+{
+  "name": "whatbreaks",
+  "version": "0.1.0",
+  "description": "What breaks if Cloudflare dies? X-ray the hidden dependencies of any website: DNS, CDN, cloud region, login, payments. Get a fragility score.",
+  "type": "module",
+  "bin": {
+    "whatbreaks": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist",
+    "fingerprints"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "vitest run",
+    "dev": "node --experimental-strip-types src/cli.ts",
+    "prepublishOnly": "npm run build && npm test"
+  },
+  "keywords": [
+    "spof",
+    "single-point-of-failure",
+    "resilience",
+    "outage",
+    "dns",
+    "cdn",
+    "cloudflare",
+    "aws",
+    "blast-radius",
+    "sre",
+    "third-party"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/testamx/whatbreaks.git"
+  },
+  "license": "MIT",
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "picocolors": "^1.1.1",
+    "yaml": "^2.9.1"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.12",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}

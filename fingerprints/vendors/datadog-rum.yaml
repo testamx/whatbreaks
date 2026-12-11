@@ -1,0 +1,9 @@
+id: datadog-rum
+name: Datadog RUM
+company: datadog
+detect:
+- layer: monitoring
+  scriptHosts:
+  - datadoghq-browser-agent.com
+  - browser-intake-datadoghq.com
+  - browser-intake-datadoghq.eu

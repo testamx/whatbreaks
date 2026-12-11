@@ -1,0 +1,9 @@
+id: braintree
+name: Braintree (PayPal)
+company: paypal
+companyName: PayPal
+detect:
+- layer: payments
+  scriptHosts:
+  - braintreegateway.com
+  - braintree-api.com

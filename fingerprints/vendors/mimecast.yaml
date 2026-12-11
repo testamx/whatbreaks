@@ -1,0 +1,7 @@
+id: mimecast
+name: Mimecast
+company: mimecast
+detect:
+- layer: email
+  mx:
+  - mimecast.com

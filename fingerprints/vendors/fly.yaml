@@ -1,0 +1,9 @@
+id: fly
+name: Fly.io
+company: fly
+detect:
+- layer: hosting
+  cname:
+  - fly.dev
+  headers:
+  - name: fly-request-id

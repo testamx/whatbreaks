@@ -1,0 +1,9 @@
+id: klarna
+name: Klarna
+company: klarna
+detect:
+- layer: payments
+  scriptHosts:
+  - klarna.com
+  - klarnaservices.com
+  - klarnacdn.net

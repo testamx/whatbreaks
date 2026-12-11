@@ -1,0 +1,19 @@
+id: vercel
+name: Vercel
+company: vercel
+note: Vercel runs on top of AWS; its own outages and AWS outages can both affect it.
+detect:
+- layer: dns
+  ns:
+  - vercel-dns.com
+- layer: cdn
+  cname:
+  - vercel-dns.com
+  - vercel.app
+  headers:
+  - name: x-vercel-id
+  - name: server
+    value: ^Vercel$
+- layer: hosting
+  headers:
+  - name: x-vercel-cache

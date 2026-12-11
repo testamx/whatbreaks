@@ -1,0 +1,9 @@
+id: google-cloud-cdn
+name: Google Cloud Load Balancing / CDN
+company: google
+companyName: Google
+detect:
+- layer: cdn
+  headers:
+  - name: via
+    value: google

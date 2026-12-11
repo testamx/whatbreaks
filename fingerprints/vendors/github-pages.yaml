@@ -1,0 +1,10 @@
+id: github-pages
+name: GitHub Pages
+company: github
+detect:
+- layer: hosting
+  cname:
+  - github.io
+  headers:
+  - name: server
+    value: ^GitHub\.com$

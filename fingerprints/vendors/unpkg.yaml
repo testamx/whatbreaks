@@ -1,0 +1,7 @@
+id: unpkg
+name: unpkg
+company: unpkg
+detect:
+- layer: other
+  scriptHosts:
+  - unpkg.com

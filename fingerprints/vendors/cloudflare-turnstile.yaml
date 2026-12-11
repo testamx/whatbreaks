@@ -1,0 +1,8 @@
+id: cloudflare-turnstile
+name: Cloudflare Turnstile
+company: cloudflare
+note: 'CAPTCHA: if it fails, login and forms protected by it stop working.'
+detect:
+- layer: auth
+  scriptHosts:
+  - challenges.cloudflare.com

@@ -1,0 +1,8 @@
+id: segment
+name: Segment (Twilio)
+company: twilio
+detect:
+- layer: analytics
+  scriptHosts:
+  - cdn.segment.com
+  - segment.io

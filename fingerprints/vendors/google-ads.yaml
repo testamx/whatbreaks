@@ -1,0 +1,10 @@
+id: google-ads
+name: Google Ads
+company: google
+companyName: Google
+detect:
+- layer: analytics
+  scriptHosts:
+  - googleadservices.com
+  - googlesyndication.com
+  - doubleclick.net

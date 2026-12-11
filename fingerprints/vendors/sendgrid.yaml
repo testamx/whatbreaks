@@ -1,0 +1,7 @@
+id: sendgrid
+name: SendGrid (Twilio)
+company: twilio
+detect:
+- layer: email
+  spf:
+  - sendgrid.net

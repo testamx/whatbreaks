@@ -1,0 +1,9 @@
+id: wix
+name: Wix
+company: wix
+detect:
+- layer: hosting
+  headers:
+  - name: x-wix-request-id
+  cname:
+  - wixdns.net

@@ -1,0 +1,8 @@
+id: okta
+name: Okta
+company: okta
+detect:
+- layer: auth
+  scriptHosts:
+  - okta.com
+  - oktacdn.com

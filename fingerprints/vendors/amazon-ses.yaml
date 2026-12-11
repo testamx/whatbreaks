@@ -1,0 +1,10 @@
+id: amazon-ses
+name: Amazon SES
+company: aws
+companyName: Amazon Web Services
+detect:
+- layer: email
+  spf:
+  - amazonses.com
+  mx:
+  - amazonaws.com

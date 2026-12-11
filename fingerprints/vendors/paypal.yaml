@@ -1,0 +1,8 @@
+id: paypal
+name: PayPal
+company: paypal
+detect:
+- layer: payments
+  scriptHosts:
+  - paypal.com
+  - paypalobjects.com

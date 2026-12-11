@@ -1,0 +1,7 @@
+id: posthog
+name: PostHog
+company: posthog
+detect:
+- layer: analytics
+  scriptHosts:
+  - posthog.com

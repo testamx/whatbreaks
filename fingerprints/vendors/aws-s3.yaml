@@ -1,0 +1,12 @@
+id: aws-s3
+name: Amazon S3
+company: aws
+companyName: Amazon Web Services
+detect:
+- layer: hosting
+  cname:
+  - /\.s3[.-]website[.-]/
+  - s3.amazonaws.com
+  headers:
+  - name: server
+    value: ^AmazonS3$

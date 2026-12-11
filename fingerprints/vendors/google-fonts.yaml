@@ -1,0 +1,9 @@
+id: google-fonts
+name: Google Fonts
+company: google
+companyName: Google
+detect:
+- layer: other
+  scriptHosts:
+  - fonts.googleapis.com
+  - fonts.gstatic.com

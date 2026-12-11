@@ -1,0 +1,9 @@
+id: proton-mail
+name: Proton Mail
+company: proton
+detect:
+- layer: email
+  mx:
+  - protonmail.ch
+  spf:
+  - _spf.protonmail.ch

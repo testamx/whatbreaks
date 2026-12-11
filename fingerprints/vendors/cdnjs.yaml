@@ -1,0 +1,8 @@
+id: cdnjs
+name: cdnjs (Cloudflare)
+company: cloudflare
+note: 'Shared JS libraries: if it fails, scripts loaded from it break.'
+detect:
+- layer: other
+  scriptHosts:
+  - cdnjs.cloudflare.com

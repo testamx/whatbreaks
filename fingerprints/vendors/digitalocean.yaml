@@ -1,0 +1,12 @@
+id: digitalocean
+name: DigitalOcean
+company: digitalocean
+detect:
+- layer: dns
+  ns:
+  - digitalocean.com
+- layer: hosting
+  asn:
+  - 14061
+  cname:
+  - ondigitalocean.app

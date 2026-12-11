@@ -1,0 +1,8 @@
+id: newrelic
+name: New Relic
+company: newrelic
+detect:
+- layer: monitoring
+  scriptHosts:
+  - newrelic.com
+  - nr-data.net

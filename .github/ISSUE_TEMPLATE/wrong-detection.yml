@@ -1,0 +1,32 @@
+name: Wrong or missing detection
+description: whatbreaks got a site wrong (missed a provider, named the wrong one, wrong region…)
+title: "Wrong detection: "
+labels: ["detection"]
+body:
+  - type: input
+    id: domain
+    attributes:
+      label: Domain
+      placeholder: example.com
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What is wrong?
+      description: Which line of the report is wrong, and what should it say? If you know, how can it be detected (a header, a CNAME, an IP range…)?
+      placeholder: |
+        Hosting says AWS but the site runs on Hetzner. The `server` header is `nginx` and the IP is in AS24940.
+    validations:
+      required: true
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of `npx whatbreaks <domain> --json`
+      render: json
+  - type: checkboxes
+    id: owner
+    attributes:
+      label: Context
+      options:
+        - label: I work on this site and know its real setup

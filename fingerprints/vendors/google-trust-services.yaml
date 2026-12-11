@@ -1,0 +1,8 @@
+id: google-trust-services
+name: Google Trust Services
+company: google
+companyName: Google
+detect:
+- layer: tls
+  tlsIssuer:
+  - Google Trust Services

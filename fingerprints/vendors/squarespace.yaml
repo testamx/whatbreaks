@@ -1,0 +1,10 @@
+id: squarespace
+name: Squarespace
+company: squarespace
+detect:
+- layer: hosting
+  cname:
+  - squarespace.com
+  headers:
+  - name: server
+    value: ^Squarespace

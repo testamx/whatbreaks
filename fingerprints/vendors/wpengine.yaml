@@ -1,0 +1,11 @@
+id: wpengine
+name: WP Engine
+company: wpengine
+detect:
+- layer: hosting
+  cname:
+  - wpengine.com
+  - wpenginepowered.com
+  headers:
+  - name: x-powered-by
+    value: WP Engine

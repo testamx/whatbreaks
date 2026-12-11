@@ -1,0 +1,7 @@
+id: satispay
+name: Satispay
+company: satispay
+detect:
+- layer: payments
+  scriptHosts:
+  - satispay.com

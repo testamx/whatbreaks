@@ -1,0 +1,9 @@
+id: render
+name: Render
+company: render
+detect:
+- layer: hosting
+  cname:
+  - onrender.com
+  headers:
+  - name: rndr-id

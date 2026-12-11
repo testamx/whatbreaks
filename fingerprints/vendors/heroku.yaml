@@ -1,0 +1,14 @@
+id: heroku
+name: Heroku
+company: salesforce
+companyName: Salesforce
+note: Heroku runs on AWS.
+detect:
+- layer: hosting
+  cname:
+  - herokudns.com
+  - herokuapp.com
+  - herokussl.com
+  headers:
+  - name: via
+    value: vegur

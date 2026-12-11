@@ -1,0 +1,9 @@
+id: google-analytics
+name: Google Analytics / Tag Manager
+company: google
+companyName: Google
+detect:
+- layer: analytics
+  scriptHosts:
+  - googletagmanager.com
+  - google-analytics.com

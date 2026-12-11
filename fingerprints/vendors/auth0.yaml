@@ -1,0 +1,11 @@
+id: auth0
+name: Auth0 (Okta)
+company: okta
+detect:
+- layer: auth
+  scriptHosts:
+  - cdn.auth0.com
+  - auth0.com
+  cname:
+  - edge.tenants.auth0.com
+  - auth0.com

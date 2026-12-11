@@ -1,0 +1,10 @@
+id: microsoft-365
+name: Microsoft 365
+company: microsoft
+companyName: Microsoft
+detect:
+- layer: email
+  mx:
+  - mail.protection.outlook.com
+  spf:
+  - spf.protection.outlook.com

@@ -1,0 +1,8 @@
+id: aws-elb
+name: AWS Elastic Load Balancing
+company: aws
+companyName: Amazon Web Services
+detect:
+- layer: hosting
+  cname:
+  - elb.amazonaws.com

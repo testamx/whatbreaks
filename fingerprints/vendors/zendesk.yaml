@@ -1,0 +1,8 @@
+id: zendesk
+name: Zendesk
+company: zendesk
+detect:
+- layer: support
+  scriptHosts:
+  - zdassets.com
+  - zendesk.com

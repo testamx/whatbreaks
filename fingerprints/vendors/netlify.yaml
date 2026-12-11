@@ -1,0 +1,16 @@
+id: netlify
+name: Netlify
+company: netlify
+detect:
+- layer: cdn
+  cname:
+  - netlify.app
+  - netlify.com
+  - netlifyglobalcdn.com
+  headers:
+  - name: x-nf-request-id
+  - name: server
+    value: ^Netlify
+- layer: hosting
+  headers:
+  - name: x-nf-request-id

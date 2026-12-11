@@ -1,0 +1,11 @@
+id: google-workspace
+name: Google Workspace
+company: google
+companyName: Google
+detect:
+- layer: email
+  mx:
+  - google.com
+  - googlemail.com
+  spf:
+  - _spf.google.com

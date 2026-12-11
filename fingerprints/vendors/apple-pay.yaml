@@ -1,0 +1,7 @@
+id: apple-pay
+name: Apple Pay JS
+company: apple
+detect:
+- layer: payments
+  scriptHosts:
+  - applepay.cdn-apple.com

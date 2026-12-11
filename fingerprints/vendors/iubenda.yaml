@@ -1,0 +1,8 @@
+id: iubenda
+name: iubenda (cookie consent)
+company: iubenda
+note: Consent banners can block the page if they fail to load.
+detect:
+- layer: other
+  scriptHosts:
+  - iubenda.com

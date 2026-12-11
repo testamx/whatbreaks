@@ -1,0 +1,13 @@
+id: hetzner
+name: Hetzner
+company: hetzner
+detect:
+- layer: dns
+  ns:
+  - ns.hetzner.com
+  - your-server.de
+  - ns.hetzner.de
+- layer: hosting
+  asn:
+  - 24940
+  - 213230

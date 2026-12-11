@@ -1,0 +1,7 @@
+id: hcaptcha
+name: hCaptcha
+company: intuition-machines
+detect:
+- layer: auth
+  scriptHosts:
+  - hcaptcha.com

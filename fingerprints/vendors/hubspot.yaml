@@ -1,0 +1,10 @@
+id: hubspot
+name: HubSpot
+company: hubspot
+detect:
+- layer: support
+  scriptHosts:
+  - hs-scripts.com
+  - hsforms.net
+  - hubspot.com
+  - hs-analytics.net

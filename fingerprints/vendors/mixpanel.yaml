@@ -1,0 +1,8 @@
+id: mixpanel
+name: Mixpanel
+company: mixpanel
+detect:
+- layer: analytics
+  scriptHosts:
+  - mxpnl.com
+  - mixpanel.com

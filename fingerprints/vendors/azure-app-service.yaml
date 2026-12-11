@@ -1,0 +1,10 @@
+id: azure-app-service
+name: Azure App Service
+company: microsoft
+companyName: Microsoft
+detect:
+- layer: hosting
+  cname:
+  - azurewebsites.net
+  - cloudapp.azure.com
+  - azurestaticapps.net

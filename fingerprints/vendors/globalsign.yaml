@@ -1,0 +1,7 @@
+id: globalsign
+name: GlobalSign
+company: globalsign
+detect:
+- layer: tls
+  tlsIssuer:
+  - GlobalSign

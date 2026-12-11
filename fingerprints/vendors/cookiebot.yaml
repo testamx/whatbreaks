@@ -1,0 +1,7 @@
+id: cookiebot
+name: Cookiebot
+company: usercentrics
+detect:
+- layer: other
+  scriptHosts:
+  - cookiebot.com

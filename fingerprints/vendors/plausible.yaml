@@ -1,0 +1,7 @@
+id: plausible
+name: Plausible
+company: plausible
+detect:
+- layer: analytics
+  scriptHosts:
+  - plausible.io

@@ -1,0 +1,10 @@
+id: ultradns
+name: UltraDNS (Vercara)
+company: digicert
+detect:
+- layer: dns
+  ns:
+  - ultradns.net
+  - ultradns.com
+  - ultradns.org
+  - ultradns.biz

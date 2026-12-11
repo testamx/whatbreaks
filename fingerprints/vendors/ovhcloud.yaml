@@ -1,0 +1,11 @@
+id: ovhcloud
+name: OVHcloud
+company: ovh
+detect:
+- layer: dns
+  ns:
+  - ovh.net
+  - anycast.me
+- layer: hosting
+  asn:
+  - 16276

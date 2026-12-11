@@ -1,0 +1,7 @@
+id: actalis
+name: Actalis
+company: actalis
+detect:
+- layer: tls
+  tlsIssuer:
+  - Actalis

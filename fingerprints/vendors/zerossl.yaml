@@ -1,0 +1,7 @@
+id: zerossl
+name: ZeroSSL
+company: zerossl
+detect:
+- layer: tls
+  tlsIssuer:
+  - ZeroSSL

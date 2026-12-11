@@ -1,0 +1,10 @@
+id: youtube
+name: YouTube embeds
+company: google
+companyName: Google
+detect:
+- layer: other
+  scriptHosts:
+  - youtube.com
+  - youtube-nocookie.com
+  - ytimg.com

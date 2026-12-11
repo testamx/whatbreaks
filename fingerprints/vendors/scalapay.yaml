@@ -1,0 +1,7 @@
+id: scalapay
+name: Scalapay
+company: scalapay
+detect:
+- layer: payments
+  scriptHosts:
+  - scalapay.com

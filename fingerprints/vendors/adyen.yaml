@@ -1,0 +1,8 @@
+id: adyen
+name: Adyen
+company: adyen
+detect:
+- layer: payments
+  scriptHosts:
+  - adyen.com
+  - adyenpayments.com

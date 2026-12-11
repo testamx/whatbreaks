@@ -1,0 +1,8 @@
+id: microsoft-clarity
+name: Microsoft Clarity
+company: microsoft
+companyName: Microsoft
+detect:
+- layer: analytics
+  scriptHosts:
+  - clarity.ms

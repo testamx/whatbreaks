@@ -1,0 +1,17 @@
+id: cloudflare
+name: Cloudflare
+company: cloudflare
+website: https://www.cloudflare.com
+detect:
+- layer: dns
+  ns:
+  - ns.cloudflare.com
+- layer: cdn
+  headers:
+  - name: cf-ray
+  - name: server
+    value: ^cloudflare
+  cname:
+  - cdn.cloudflare.net
+  asn:
+  - 13335

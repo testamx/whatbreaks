@@ -1,0 +1,7 @@
+id: digicert
+name: DigiCert
+company: digicert
+detect:
+- layer: tls
+  tlsIssuer:
+  - DigiCert

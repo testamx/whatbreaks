@@ -1,0 +1,9 @@
+id: stripe
+name: Stripe
+company: stripe
+detect:
+- layer: payments
+  scriptHosts:
+  - js.stripe.com
+  - m.stripe.network
+  - checkout.stripe.com

@@ -1,0 +1,12 @@
+id: google-hosted
+name: Google hosting (Firebase, App Engine, Sites)
+company: google
+companyName: Google
+detect:
+- layer: hosting
+  cname:
+  - ghs.googlehosted.com
+  - appspot.com
+  - firebaseapp.com
+  - web.app
+  - run.app

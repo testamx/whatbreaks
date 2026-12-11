@@ -1,0 +1,9 @@
+id: spid
+name: SPID / CIE login (Italy)
+company: agid
+companyName: Italian public digital identity
+detect:
+- layer: auth
+  scriptHosts:
+  - spid.gov.it
+  - idserver.servizicie.interno.gov.it

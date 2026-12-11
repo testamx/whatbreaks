@@ -1,0 +1,7 @@
+id: tiktok-pixel
+name: TikTok Pixel
+company: bytedance
+detect:
+- layer: analytics
+  scriptHosts:
+  - analytics.tiktok.com

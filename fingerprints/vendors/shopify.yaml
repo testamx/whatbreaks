@@ -1,0 +1,10 @@
+id: shopify
+name: Shopify
+company: shopify
+detect:
+- layer: hosting
+  cname:
+  - myshopify.com
+  headers:
+  - name: x-shopid
+  - name: x-shopify-stage

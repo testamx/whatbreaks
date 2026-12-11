@@ -1,0 +1,8 @@
+id: ns1
+name: NS1 (IBM)
+company: ibm
+note: Netlify DNS is also served by NS1.
+detect:
+- layer: dns
+  ns:
+  - nsone.net

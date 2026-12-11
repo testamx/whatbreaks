@@ -1,0 +1,16 @@
+id: aruba
+name: Aruba
+company: aruba
+website: https://www.aruba.it
+detect:
+- layer: dns
+  ns:
+  - technorail.com
+  - arubadns.net
+  - arubadns.cz
+- layer: hosting
+  asn:
+  - 31034
+- layer: email
+  mx:
+  - aruba.it

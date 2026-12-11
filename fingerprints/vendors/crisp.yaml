@@ -1,0 +1,7 @@
+id: crisp
+name: Crisp
+company: crisp
+detect:
+- layer: support
+  scriptHosts:
+  - crisp.chat

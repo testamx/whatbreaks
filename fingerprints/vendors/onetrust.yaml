@@ -1,0 +1,8 @@
+id: onetrust
+name: OneTrust
+company: onetrust
+detect:
+- layer: other
+  scriptHosts:
+  - cookielaw.org
+  - onetrust.com

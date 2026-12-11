@@ -1,0 +1,8 @@
+id: google-cloud-dns
+name: Google Cloud DNS
+company: google
+companyName: Google
+detect:
+- layer: dns
+  ns:
+  - /^ns-cloud-[a-z]\d\.googledomains\.com$/

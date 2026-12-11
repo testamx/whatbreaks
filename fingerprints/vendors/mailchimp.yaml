@@ -1,0 +1,8 @@
+id: mailchimp
+name: Mailchimp / Mandrill
+company: intuit
+detect:
+- layer: email
+  spf:
+  - servers.mcsv.net
+  - spf.mandrillapp.com

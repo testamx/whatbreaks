@@ -1,0 +1,9 @@
+id: microsoft-entra
+name: Microsoft Entra ID
+company: microsoft
+companyName: Microsoft
+detect:
+- layer: auth
+  scriptHosts:
+  - login.microsoftonline.com
+  - aadcdn.msftauth.net

@@ -1,0 +1,8 @@
+id: nexi
+name: Nexi XPay
+company: nexi
+detect:
+- layer: payments
+  scriptHosts:
+  - nexigroup.com
+  - nexi.it

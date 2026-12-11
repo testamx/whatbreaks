@@ -1,0 +1,11 @@
+id: zoho-mail
+name: Zoho Mail
+company: zoho
+detect:
+- layer: email
+  mx:
+  - zoho.com
+  - zoho.eu
+  spf:
+  - zoho.com
+  - zoho.eu

@@ -1,0 +1,7 @@
+id: letsencrypt
+name: Let's Encrypt
+company: isrg
+detect:
+- layer: tls
+  tlsIssuer:
+  - Let's Encrypt

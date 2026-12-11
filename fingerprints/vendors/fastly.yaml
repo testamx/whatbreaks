@@ -1,0 +1,13 @@
+id: fastly
+name: Fastly
+company: fastly
+detect:
+- layer: cdn
+  cname:
+  - fastly.net
+  - fastlylb.net
+  headers:
+  - name: x-fastly-request-id
+  - name: fastly-debug-digest
+  asn:
+  - 54113

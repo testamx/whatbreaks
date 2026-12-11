@@ -1,0 +1,7 @@
+id: hotjar
+name: Hotjar
+company: contentsquare
+detect:
+- layer: analytics
+  scriptHosts:
+  - hotjar.com

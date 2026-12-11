@@ -1,0 +1,43 @@
+name: Unrecognized third party / new provider
+description: Help whatbreaks recognize a service (a CDN, a payment provider, a login widget…)
+title: "New provider: "
+labels: ["fingerprint", "good first issue"]
+body:
+  - type: textarea
+    id: hosts
+    attributes:
+      label: Hosts or signals
+      description: Hostnames the page loads, nameservers, CNAME targets, headers or ASNs that identify the provider.
+      placeholder: widget.example-chat.io
+    validations:
+      required: true
+  - type: input
+    id: provider
+    attributes:
+      label: Which provider is it?
+      placeholder: Example Chat (examplechat.com)
+  - type: dropdown
+    id: layer
+    attributes:
+      label: What does it do for the site?
+      options:
+        - dns
+        - cdn
+        - hosting
+        - auth (login, SSO, CAPTCHA)
+        - payments
+        - email
+        - support (chat widget)
+        - analytics
+        - monitoring
+        - other
+        - not sure
+  - type: input
+    id: seen_on
+    attributes:
+      label: Seen on
+      placeholder: example.com
+  - type: markdown
+    attributes:
+      value: |
+        Want to add it yourself? It's one small YAML file in `fingerprints/vendors/`, see [CONTRIBUTING.md](https://github.com/testamx/whatbreaks/blob/main/CONTRIBUTING.md).

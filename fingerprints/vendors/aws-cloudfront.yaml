@@ -1,0 +1,11 @@
+id: aws-cloudfront
+name: Amazon CloudFront
+company: aws
+companyName: Amazon Web Services
+detect:
+- layer: cdn
+  cname:
+  - cloudfront.net
+  headers:
+  - name: x-amz-cf-pop
+  - name: x-amz-cf-id

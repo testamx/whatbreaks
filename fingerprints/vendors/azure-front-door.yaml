@@ -1,0 +1,12 @@
+id: azure-front-door
+name: Azure Front Door / CDN
+company: microsoft
+companyName: Microsoft
+detect:
+- layer: cdn
+  cname:
+  - azurefd.net
+  - azureedge.net
+  - trafficmanager.net
+  headers:
+  - name: x-azure-ref

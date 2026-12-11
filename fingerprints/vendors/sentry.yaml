@@ -1,0 +1,8 @@
+id: sentry
+name: Sentry
+company: sentry
+detect:
+- layer: monitoring
+  scriptHosts:
+  - sentry-cdn.com
+  - sentry.io
