@@ -17,9 +17,9 @@ issue() { # title, labels, body
 }
 
 issue "Fingerprints: Italian hosting providers" "fingerprint,good first issue" \
-"Add YAML files in \`fingerprints/vendors/\` for Italian providers that host a large share of .it sites: **Register.it, SiteGround, Serverplan, Seeweb, Netsons, Keliweb**.
+"Add YAML files in \`fingerprints/vendors/\` for Italian providers that host a large share of .it sites: **SiteGround, Serverplan, Seeweb, Netsons, Keliweb**.
 
-Useful signals: nameservers, ASN, \`server\` header. Aruba is already there (\`aruba.yaml\`) and can be used as a template. One PR per provider is perfect."
+Useful signals: nameservers, ASN, \`server\` header. Aruba and Register.it are already there (\`aruba.yaml\`, \`register-it.yaml\`) and can be used as templates. One PR per provider is perfect."
 
 issue "Fingerprints: more CDNs (Gcore, CDN77, KeyCDN, Imperva, Edgio)" "fingerprint,good first issue" \
 "Each CDN needs a CNAME suffix and ideally a header and an ASN. See \`fastly.yaml\` as a template."

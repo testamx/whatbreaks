@@ -1,0 +1,8 @@
+id: register-it
+name: Register.it
+company: register-it
+website: https://www.register.it
+detect:
+- layer: dns
+  ns:
+  - register.it
