@@ -8,31 +8,9 @@
 npx whatbreaks example.com
 ```
 
-```
-whatbreaks · shop-example.it
-Fragility grade:  D   (44/100, higher is sturdier)
+<p align="center"><img src="docs/demo.svg" alt="whatbreaks report: Cloudflare holds DNS and CDN, backend on AWS us-east-1, login on Auth0, payments on Stripe" width="760"></p>
 
-Depends on
-  DNS              Cloudflare
-  CDN / edge       Cloudflare
-  Hosting / cloud  Amazon Web Services us-east-1
-  Login            Auth0 (Okta)
-  Payments         Stripe
-  Email            Google Workspace
-
-What breaks if…
-  ✖ Cloudflare goes down → the site goes offline (DNS + CDN / edge)
-  ✖ Amazon Web Services goes down → the site loads partly, backend calls fail
-  ✖ Auth0 (Okta) goes down → nobody can sign in
-  ✖ Stripe goes down → checkout stops working
-
-Findings
-  ● Cloudflare holds 2 critical layers
-    DNS + CDN / edge fail together: one outage hits all of them at once.
-  ● Backend seen in one region only: us-east-1
-```
-
-*(Example from recorded test data, not a real site.)*
+<p align="center"><sub>Example report for a fictional site.</sub></p>
 
 ## Why
 

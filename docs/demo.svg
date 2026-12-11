@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="534" viewBox="0 0 760 534" role="img" aria-label="whatbreaks example report">
+<g transform="translate(0,0)">
+<rect width="760" height="534" rx="10" fill="#0d1117" stroke="#30363d"/>
+<path d="M0 10a10 10 0 0 1 10-10h740a10 10 0 0 1 10 10v24h-760z" fill="#161b22"/>
+<circle cx="20" cy="17" r="6" fill="#ff5f57"/><circle cx="40" cy="17" r="6" fill="#febc2e"/><circle cx="60" cy="17" r="6" fill="#28c840"/>
+<text x="380.0" y="22" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="12" fill="#8b949e">whatbreaks — example output (fictional site)</text>
+<text font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'DejaVu Sans Mono', monospace" font-size="15" xml:space="preserve">
+<tspan x="22" y="61.2"><tspan fill="#3fb950" font-weight="700">$ </tspan><tspan fill="#f0f6fc" font-weight="700">npx whatbreaks shop-example.it</tspan></tspan>
+<tspan x="22" y="105.2"><tspan fill="#f0f6fc" font-weight="700">whatbreaks</tspan><tspan fill="#8b949e"> · </tspan><tspan fill="#f0f6fc" font-weight="700">shop-example.it</tspan></tspan>
+<tspan x="22" y="127.2"><tspan fill="#c9d1d9">Fragility grade: </tspan><tspan fill="#f85149" font-weight="700"> D </tspan><tspan fill="#8b949e">  (44/100, higher is sturdier)</tspan></tspan>
+<tspan x="22" y="171.2"><tspan fill="#f0f6fc" font-weight="700">Depends on</tspan></tspan>
+<tspan x="22" y="193.2"><tspan fill="#8b949e">  DNS              </tspan><tspan fill="#c9d1d9">Cloudflare</tspan></tspan>
+<tspan x="22" y="215.2"><tspan fill="#8b949e">  CDN / edge       </tspan><tspan fill="#c9d1d9">Cloudflare</tspan></tspan>
+<tspan x="22" y="237.2"><tspan fill="#8b949e">  Hosting / cloud  </tspan><tspan fill="#c9d1d9">Amazon Web Services </tspan><tspan fill="#39c5cf">us-east-1</tspan></tspan>
+<tspan x="22" y="259.2"><tspan fill="#8b949e">  Login            </tspan><tspan fill="#c9d1d9">Auth0 (Okta)</tspan></tspan>
+<tspan x="22" y="281.2"><tspan fill="#8b949e">  Payments         </tspan><tspan fill="#c9d1d9">Stripe</tspan></tspan>
+<tspan x="22" y="325.2"><tspan fill="#f0f6fc" font-weight="700">What breaks if…</tspan></tspan>
+<tspan x="22" y="347.2"><tspan fill="#f85149">  ✖ </tspan><tspan fill="#f0f6fc" font-weight="700">Cloudflare</tspan><tspan fill="#c9d1d9"> goes down → the site goes offline </tspan><tspan fill="#8b949e">(DNS + CDN)</tspan></tspan>
+<tspan x="22" y="369.2"><tspan fill="#f85149">  ✖ </tspan><tspan fill="#f0f6fc" font-weight="700">Amazon Web Services</tspan><tspan fill="#c9d1d9"> goes down → backend calls fail</tspan></tspan>
+<tspan x="22" y="391.2"><tspan fill="#f85149">  ✖ </tspan><tspan fill="#f0f6fc" font-weight="700">Auth0 (Okta)</tspan><tspan fill="#c9d1d9"> goes down → nobody can sign in</tspan></tspan>
+<tspan x="22" y="413.2"><tspan fill="#f85149">  ✖ </tspan><tspan fill="#f0f6fc" font-weight="700">Stripe</tspan><tspan fill="#c9d1d9"> goes down → checkout stops working</tspan></tspan>
+<tspan x="22" y="457.2"><tspan fill="#f0f6fc" font-weight="700">Findings</tspan></tspan>
+<tspan x="22" y="479.2"><tspan fill="#f85149">  ● </tspan><tspan fill="#c9d1d9">Cloudflare holds 2 critical layers</tspan></tspan>
+<tspan x="22" y="501.2"><tspan fill="#f85149">  ● </tspan><tspan fill="#c9d1d9">Backend seen in one region only: us-east-1</tspan></tspan>
+</text>
+</g>
+</svg>
