@@ -1,4 +1,5 @@
 import { normalizeHost } from "../fingerprints.js";
+import { REPO_URL, VERSION } from "../meta.js";
 
 export interface PageSnapshot {
   finalUrl: string;
@@ -9,7 +10,7 @@ export interface PageSnapshot {
 }
 
 const MAX_HTML = 2 * 1024 * 1024;
-export const USER_AGENT = "whatbreaks/0.1 (+https://github.com/testamx/whatbreaks)";
+export const USER_AGENT = `whatbreaks/${VERSION} (+${REPO_URL})`;
 
 export async function fetchPage(domain: string): Promise<PageSnapshot> {
   const res = await fetch(`https://${domain}/`, {
