@@ -1,4 +1,4 @@
-import { headerMatches, hostMatches, normalizeHost, type Vendor } from "./fingerprints.js";
+import { headerMatches, hostMatches, normalizeHost, scriptHostMatches, type Vendor } from "./fingerprints.js";
 import { lookupIp, type CloudRange } from "./probes/cloudRanges.js";
 import { extractHosts, isFirstParty, type PageSnapshot } from "./probes/page.js";
 import type { Probes } from "./probes/index.js";
@@ -189,13 +189,15 @@ export async function scan(input: string, vendors: Vendor[], p: Probes, warn: (m
   }
 
   // Page third parties.
-  const pageHosts = page ? extractHosts(page.html, page.finalUrl) : { tagHosts: [], inlineHosts: [] };
+  const pageHosts = page ? extractHosts(page.html, page.finalUrl) : { tagHosts: [], tagTargets: [], inlineHosts: [] };
   const thirdParty = (list: string[]) => list.filter((h) => !isFirstParty(h, zone));
-  for (const [list, inline] of [[thirdParty(pageHosts.tagHosts), false], [thirdParty(pageHosts.inlineHosts), true]] as const) {
-    for (const h of list) {
+  const thirdPartyTargets = pageHosts.tagTargets.filter((target) => !isFirstParty(target.slice(0, target.indexOf("/")), zone));
+  for (const [list, inline] of [[thirdPartyTargets, false], [thirdParty(pageHosts.inlineHosts), true]] as const) {
+    for (const target of list) {
+      const h = inline ? target : target.slice(0, target.indexOf("/"));
       for (const v of vendors) {
         for (const rule of v.detect) {
-          if ((rule.scriptHosts ?? []).some((s) => hostMatches(h, s))) {
+          if ((rule.scriptHosts ?? []).some((s) => scriptHostMatches(target, s))) {
             deps.add(vendorDep(v, rule.layer), { kind: "script", value: inline ? `inline:${h}` : h });
             recognizedHosts.add(h);
           }

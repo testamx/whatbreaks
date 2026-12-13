@@ -24,10 +24,12 @@ export async function fetchPage(domain: string): Promise<PageSnapshot> {
   return { finalUrl: res.url, status: res.status, headers, html };
 }
 
-function hostOf(url: string, base: string): string | undefined {
+function pageTargetOf(url: string, base: string): { host: string; target: string } | undefined {
   try {
     const u = new URL(url.replace(/&amp;/g, "&"), base);
-    return u.protocol === "http:" || u.protocol === "https:" ? normalizeHost(u.hostname) : undefined;
+    if (u.protocol !== "http:" && u.protocol !== "https:") return undefined;
+    const host = normalizeHost(u.hostname);
+    return { host, target: host + u.pathname };
   } catch {
     return undefined;
   }
@@ -36,6 +38,8 @@ function hostOf(url: string, base: string): string | undefined {
 export interface PageHosts {
   /** Hosts referenced by script/link/iframe tags: real third-party loads. */
   tagHosts: string[];
+  /** Tag hosts with their URL paths, for path-specific provider fingerprints. */
+  tagTargets: string[];
   /** Hosts that only appear as absolute URLs inside inline scripts (lower confidence). */
   inlineHosts: string[];
 }
@@ -46,16 +50,20 @@ const ABS_URL_RE = /https?:\/\/([a-z0-9.-]+\.[a-z]{2,})/gi;
 
 export function extractHosts(html: string, baseUrl: string): PageHosts {
   const tag = new Set<string>();
+  const targets = new Set<string>();
   const inline = new Set<string>();
   for (const m of html.matchAll(TAG_RE)) {
-    const h = hostOf(m[2], baseUrl);
-    if (h) tag.add(h);
+    const pageTarget = pageTargetOf(m[2], baseUrl);
+    if (pageTarget) {
+      tag.add(pageTarget.host);
+      targets.add(pageTarget.target);
+    }
   }
   for (const m of html.matchAll(INLINE_SCRIPT_RE)) {
     for (const u of m[1].matchAll(ABS_URL_RE)) inline.add(normalizeHost(u[1]));
   }
   for (const h of tag) inline.delete(h);
-  return { tagHosts: [...tag].sort(), inlineHosts: [...inline].sort() };
+  return { tagHosts: [...tag].sort(), tagTargets: [...targets].sort(), inlineHosts: [...inline].sort() };
 }
 
 /** Rough first-party check: same registrable-ish domain (strips a leading www.). */
